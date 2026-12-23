@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdPilot AI</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; background:#0f1020; color:#f2f2fa; }
+  h1 { font-size: 34px; } .sub { color:#aab; }
+  input, button { font-size:16px; padding:12px; border-radius:10px; border:1px solid #33355e; }
+  input { width: 72%; background:#191a33; color:#fff; }
+  button { background:#6c4bff; color:#fff; border:none; cursor:pointer; }
+  pre { background:#191a33; padding:16px; border-radius:12px; overflow:auto; white-space:pre-wrap; }
+  .examples button { background:#26284d; margin:4px 4px 4px 0; font-size:14px; }
+</style>
+</head>
+<body>
+<h1>AdPilot AI 🚀</h1>
+<p class="sub">An LLM agent for D2C ads: generate creative variants, or ask questions about ad performance in plain English.</p>
+<div class="examples">
+  <button onclick="ask('Create ads for a protein bar for gym beginners')">Generate ads</button>
+  <button onclick="ask('Which ads have the best ROAS?')">Best ROAS</button>
+  <button onclick="ask('Which creative angle converts best?')">Best angle</button>
+  <button onclick="ask('Compare Meta vs Google platform performance')">Meta vs Google</button>
+</div>
+<p>
+  <input id="msg" placeholder="Ask the agent anything...">
+  <button onclick="ask(document.getElementById('msg').value)">Send</button>
+</p>
+<pre id="out">Results will appear here.</pre>
+<script>
+async function ask(message) {
+  document.getElementById('out').textContent = 'Thinking...';
+  const res = await fetch('/agent', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({message})
+  });
+  const data = await res.json();
+  document.getElementById('out').textContent =
+    data.reply + '\n\nTool: ' + data.tool +
+    '\nTrace: ' + data.trace.join(' -> ') +
+    '\n\n' + JSON.stringify(data.result, null, 2);
+}
+</script>
+</body>
+</html>
